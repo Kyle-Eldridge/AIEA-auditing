@@ -22,6 +22,7 @@ def log_reward(index, step, episode, timestamp, reward):
     result[index + 3] = reward
     with csvLock:
         writer.writerow(result)
+        writer.flush()
 
 
 def new_dqn(model_index, learning_rate=1e-4, epsilon=0.1, gamma=0.98, memory_size=20000, n_step=5, batch_size=64):
@@ -84,7 +85,7 @@ if __name__ == "__main__":
     if not os.path.exists("rewards.csv"):
         with open("rewards.csv", "w", newline="") as file:
             writer = csv.writer(file)
-            writer.writerow(["Step", "Episode", "Timestep"] + [f"{models[i].__class__.__name__}{i}" for i in range(len(models))])
+            writer.writerow(["Step", "Episode", "Timestamp"] + [f"{models[i].__class__.__name__}{i}" for i in range(len(models))])
     threads = [Thread(target=model.learn, args=(10000000,)) for model in models]
     with open("rewards.csv", "a", newline="") as file:
         writer = csv.writer(file)
@@ -98,4 +99,6 @@ if __name__ == "__main__":
             except KeyboardInterrupt:
                 for model in models:
                     model.stop()
+        writer.flush()
+        writer.close()
         print()
